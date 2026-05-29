@@ -1,6 +1,12 @@
 # File Compressor (Huffman Coding)
 
-C implementation of a lossless file compressor and decompressor using **Huffman Coding** and a generic **Min-Heap**, featuring an interactive CLI, ASCII frequency table, and terminal Huffman tree visualization.
+![Language](https://img.shields.io/badge/Language-C11-blue)
+![Course](https://img.shields.io/badge/Course-Data%20Structures%20II-purple)
+![Algorithm](https://img.shields.io/badge/Algorithm-Huffman%20Coding-green)
+![Data Structure](https://img.shields.io/badge/Data%20Structure-Generic%20Min--Heap-orange)
+![Dependencies](https://img.shields.io/badge/Dependencies-Zero%20External%20Libs-brightgreen)
+
+A lossless binary file compressor and decompressor built from scratch in **pure C11** as a final academic project for **Data Structures II** (*Estrutura de Dados II*). Implemented with zero external compression libraries, it combines a reusable **generic pointer-based Min-Heap**, **bit-level I/O**, custom binary serialization (`.huf`), and strict compiler/sanitizer checks (`-Wall -Werror -Wextra -Wshadow` with ASan, UBSan, and LeakSanitizer).
 
 **Authors:**
 - Dennis Francisco Guimarães de Oliveira Baracho
@@ -16,13 +22,48 @@ C implementation of a lossless file compressor and decompressor using **Huffman 
 
 ---
 
-## Features
+## Highlights & Engineering Features
 
-- **Lossless Compression (`.huf`):** Compresses files using variable-length prefix codes based on byte frequency, writing the frequency table header and bit-packed payload to a `.huf` archive and reporting original vs. compressed sizes.
-- **Lossless Decompression:** Reconstructs the Huffman tree from the `.huf` header and decodes the bit stream back into the original file.
-- **Byte Frequency Table:** Displays the ASCII/byte code, character representation, and occurrence count for every symbol in the processed file.
-- **ASCII Huffman Tree Visualization:** Renders the generated Huffman tree directly in the terminal.
-- **Generic Min-Heap:** Uses a pointer-based binary min-heap with a custom comparator function to build the Huffman tree in $O(n \log n)$ time.
+- **Pure C11, Zero External Dependencies:** Built using only the C standard library and math library (`-lm`).
+- **Generic Min-Heap (`void *`):** Reusable priority queue (`Heap.h` / `Heap.c`) accepting custom comparator (`isLess`) and destructor (`freeKey`) function pointers.
+- **Bit-Level Packing & Decoding:** Performs sub-byte bitwise serialization (`<<`, `|`, `>>`) in `encode` and `decode`, reconstructing exact byte counts via `root->freq` to discard trailing padding bits without corrupting binary or text data.
+- **Edge-Case Resilience:** Safely handles empty files (`0` bytes), single-symbol files (inserting a sentinel node so a valid prefix code exists), and filename collisions (automatically appending `(1)` before the extension).
+- **Interactive Inspection Tools:** Includes a 256-entry ASCII/byte frequency table and an ASCII art Huffman tree renderer directly in the terminal.
+- **Strict Memory & Warning Discipline:** Configured with `-Wall -Werror -Wextra -Wshadow` and `-fsanitize=address,undefined,leak` in the `Makefile` to catch memory leaks and undefined behavior.
+
+---
+
+## How It Works
+
+1. **Frequency Analysis (`countFrequencies`):** Reads the input file in binary mode (`"rb"`) and tallies occurrences across all 256 possible byte values (`0x00`–`0xFF`).
+2. **Huffman Tree Construction (`createHuffmanTree`):** Inserts every active byte symbol into a binary Min-Heap ordered by frequency (`isLessHuffman`), then repeatedly extracts the two lowest-frequency nodes and merges them into an internal node until a single optimal prefix-free root remains.
+3. **Code Dictionary Generation (`generateDictionary`):** Traverses the Huffman tree (`0` for left edges, `1` for right edges) to map each leaf byte to its variable-length prefix bitstring.
+4. **Bit-Level Compression (`compress` / `encode`):** Writes the `.huf` binary header (frequency table + original extension), packs variable-length bit codes into 8-bit bytes, and reports the achieved compression ratio.
+5. **Deterministic Decompression (`decompress` / `decode`):** Reads the `.huf` header, rebuilds the exact same Huffman tree, restores the original file extension, and walks the tree bit-by-bit until `root->freq` symbols have been decoded.
+
+---
+
+## `.huf` Binary File Format
+
+| Field | Size | Description |
+| :--- | :--- | :--- |
+| **Frequency Table** | `1024 bytes` (`256 × 4-byte int`) | Byte occurrence counts used to deterministically rebuild the Huffman tree. |
+| **Original Extension** | `10 bytes` (`char[10]`) | Stores the source file extension (defaults to `.txt` if none) to restore on decompression. |
+| **Encoded Bitstream** | Variable | Bit-packed Huffman payload padded to the final byte boundary. |
+
+---
+
+## Complexity Analysis
+
+Let $N$ be the input file size in bytes, $K \le 256$ the number of distinct byte symbols, and $B$ the total number of encoded bits:
+
+| Operation | Time Complexity | Space Complexity |
+| :--- | :--- | :--- |
+| **Frequency Counting** | $O(N)$ | $O(1)$ *(fixed 256-int table)* |
+| **Huffman Tree Construction** | $O(K \log K)$ | $O(K)$ |
+| **Dictionary Generation** | $O(K)$ | $O(K^2)$ *(256×256 code table)* |
+| **File Encoding** | $O(N + B)$ | $O(1)$ *(streaming byte buffer)* |
+| **File Decoding** | $O(B)$ | $O(1)$ *(streaming byte buffer)* |
 
 ---
 
@@ -31,7 +72,7 @@ C implementation of a lossless file compressor and decompressor using **Huffman 
 - `main.c`: Interactive CLI menu handling compression, frequency inspection, tree visualization, decompression, and exit.
 - `Huffman.h` / `Huffman.c`: Frequency analysis (`countFrequencies`), Huffman tree construction (`createHuffmanTree`), code dictionary generation (`generateDictionary`), bit-level encoding/decoding (`encode` / `decode`), file compression/decompression (`compress` / `decompress`), and ASCII tree printing (`printTree`).
 - `Heap.h` / `Heap.c`: Generic min-heap implementation (`createHeap`, `minHeapify`, `insertHeap`, `extractMin`, `freeHeap`).
-- `Makefile`: Automates compilation, execution, and cleanup.
+- `Makefile`: Automates strict compilation, sanitizer-enabled execution, and cleanup.
 - `demo.gif`: Terminal recording demonstrating compression, frequency listing, and decompression.
 
 ---
