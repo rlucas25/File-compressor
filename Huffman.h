@@ -1,5 +1,5 @@
-/* 
-    ALUNOS
+/*
+    STUDENTS
 Dennis Francisco Guimarães de Oliveira Baracho
 Heitor Santos Maia
 Lucas Rebouças Almeida
@@ -7,55 +7,54 @@ Marcos Vinícius Pimentel Gomes
 
 */
 
-
 #ifndef HUFFMAN_H
 #define HUFFMAN_H
-#define MAX_ALTURA 50
-#define MAX_LARGURA 300
+#define MAX_HEIGHT 50
+#define MAX_WIDTH 300
 
+#include "Heap.h"
+#include <stdbool.h>
 #include <stdio.h>
 #include <stdlib.h>
-#include <stdbool.h>
-#include "Heap.h"
+
 extern const char *ascii[256];
 
+typedef struct HuffmanNode {
+  unsigned char c;
+  int freq;
+  struct HuffmanNode *left;
+  struct HuffmanNode *right;
+} Node;
 
+typedef struct HuffmanTree {
+  Node *root;
+  int *frequencyTable;
+  int tableSize;
+} Tree;
 
-typedef struct NoHuffman
-{
-    unsigned char c;
-    int freq;
-    struct NoHuffman *left;
-    struct NoHuffman *right;
-} No;
+bool isLessHuffman(void *pA, void *pB);
+void countFrequencies(const char *filename, int *frequencyTable);
 
-typedef struct ArvoreHuffman
-{
-    No *raiz;
-    int *tabelaFrequencias;
-    int tamanhoTabela;
-} Arvore;
+Node *createNode(unsigned char c, int freq);
+Tree *huffman(const char *filename);
+Tree *createHuffmanTree(int *frequencyTable);
 
-bool ehMenor_Huffman(void *pA, void *pB);
-void frequenciaHuffman(const char *nomeArquivo, int *tabelaFrequencias);
+void generateDictionary(Node *root, char dictionary[256][256], char path[256],
+                        int index);
 
-No *criaNo(unsigned char c, int freq);
-Arvore *huffman(const char *arquivo);
-Arvore *criarArvoreHuffman(int *tabelaFrequencias);
+void encode(FILE *input, FILE *output, char codes[256][256]);
+bool decode(Node *root, FILE *input, FILE *output);
 
-void gerarDicionario(No *raiz, char dicionario[256][256], char caminho[256], int indice);
+Tree *compress(const char *extension, const char *inputName, char *outputName);
+Tree *decompress(const char *inputName, char *outputName);
 
-void codificar(FILE *entrada, FILE *saida, char codigos[256][256]);
-bool decodificar(No *raiz, FILE *entrada, FILE *saida);
+void freeTree(Tree *tree);
+void freeTreeNodes(Node *root);
 
-Arvore *comprimir(const char *extensao, const char *nomeEntrada, char *nomeSaida);
-Arvore *descomprimir( const char *nomeEntrada, char *nomeSaida);
-
-void liberarArvore(Arvore *arvore);
-void auxLiberarArvore(No *raiz);
-
-int altura(No *raiz);
-void escreverNo(char matriz[MAX_ALTURA][MAX_LARGURA], int linha, int coluna, No *no);
-void imprimirArvore(No *raiz);
-void montarArvore(No *raiz, char matriz[MAX_ALTURA][MAX_LARGURA],int linha, int coluna, int espaco);
+int treeHeight(Node *root);
+void writeNode(char matrix[MAX_HEIGHT][MAX_WIDTH], int row, int col,
+               Node *node);
+void printTree(Node *root);
+void buildTreeMatrix(Node *root, char matrix[MAX_HEIGHT][MAX_WIDTH], int row,
+                     int col, int spacing);
 #endif

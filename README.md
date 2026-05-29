@@ -29,8 +29,8 @@ C implementation of a lossless file compressor and decompressor using **Huffman 
 ## Project Structure
 
 - `main.c`: Interactive CLI menu handling compression, frequency inspection, tree visualization, decompression, and exit.
-- `Huffman.h` / `Huffman.c`: Frequency analysis (`frequenciaHuffman`), Huffman tree construction (`criarArvoreHuffman`), code dictionary generation (`gerarDicionario`), bit-level encoding/decoding (`codificar` / `decodificar`), file compression/decompression (`comprimir` / `descomprimir`), and ASCII tree printing (`imprimirArvore`).
-- `Heap.h` / `Heap.c`: Generic min-heap implementation (`criarHeap`, `minHeapify`, `inserir`, `retiraMinimo`, `liberarHeap`).
+- `Huffman.h` / `Huffman.c`: Frequency analysis (`countFrequencies`), Huffman tree construction (`createHuffmanTree`), code dictionary generation (`generateDictionary`), bit-level encoding/decoding (`encode` / `decode`), file compression/decompression (`compress` / `decompress`), and ASCII tree printing (`printTree`).
+- `Heap.h` / `Heap.c`: Generic min-heap implementation (`createHeap`, `minHeapify`, `insertHeap`, `extractMin`, `freeHeap`).
 - `Makefile`: Automates compilation, execution, and cleanup.
 - `demo.gif`: Terminal recording demonstrating compression, frequency listing, and decompression.
 
@@ -77,12 +77,12 @@ make clean
 When starting `./Huffman.exe`, the interactive menu is displayed:
 
 ```text
-Menu de Opcoes:
-1. Comprimir um arquivo
-2. Contagem de ocorrencias no arquivo de texto
-3. Imprimir o codigo de Huffman para o arquivo de texto
-4. Descomprimir um arquivo
-5. Sair
+Options Menu:
+1. Compress a file
+2. Count character occurrences in the text file
+3. Print the Huffman tree for the text file
+4. Decompress a file
+5. Exit
 ```
 
 1. **Compress a file (`1`):** Enter the input filename (e.g., `Huffman.c`) and the output base name (e.g., `out`). The program generates `out.huf` and prints the compression statistics.

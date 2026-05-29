@@ -1,13 +1,13 @@
 CFLAGS=-O0 -std=c11 -Wall -Werror -Wextra -Wno-sign-compare -Wno-unused-parameter -Wno-unused-variable -Wshadow -fsanitize=address,undefined,leak 
 CLIBS=-lm
 LDFLAGS = -fsanitize=address,undefined,leak
-EXECUTAVEL=Huffman.exe
+EXECUTABLE=Huffman.exe
 
-all: $(EXECUTAVEL)
+all: $(EXECUTABLE)
 
-$(EXECUTAVEL): main.o Huffman.o Heap.o
-	@gcc main.o Huffman.o Heap.o $(CLIBS) $(LDFLAGS) $(PKG) -o $(EXECUTAVEL)
-	@echo "Compilação concluída com sucesso!"
+$(EXECUTABLE): main.o Huffman.o Heap.o
+	@gcc main.o Huffman.o Heap.o $(CLIBS) $(LDFLAGS) $(PKG) -o $(EXECUTABLE)
+	@echo "Compilation completed successfully!"
 
 main.o: main.c
 	@gcc $(CFLAGS) $(PKG) -c main.c
@@ -23,10 +23,9 @@ Heap.o: Heap.c
 .PHONY: clean run
 
 clean: 
-	@rm -rf *.o $(EXECUTAVEL)
-	@echo "Diretório limpo!"
+	@rm -rf *.o $(EXECUTABLE)
+	@echo "Directory cleaned!"
 	
-run: $(EXECUTAVEL)
-	@echo "Executando o programa"
-	@ASAN_OPTIONS=detect_leaks=1 LSAN_OPTIONS=suppressions=gtk.supp:print_suppressions=0 ./$(EXECUTAVEL)
-# 	@LSAN_OPTIONS=suppressions=gtk.supp ./$(EXECUTAVEL)
+run: $(EXECUTABLE)
+	@echo "Running the program..."
+	@ASAN_OPTIONS=detect_leaks=1 LSAN_OPTIONS=suppressions=gtk.supp:print_suppressions=0 ./$(EXECUTABLE)

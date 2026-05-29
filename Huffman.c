@@ -1,5 +1,5 @@
-/* 
-    ALUNOS
+/*
+    STUDENTS
 Dennis Francisco Guimarães de Oliveira Baracho
 Heitor Santos Maia
 Lucas Rebouças Almeida
@@ -10,6 +10,7 @@ Marcos Vinícius Pimentel Gomes
 #include "Huffman.h"
 #include "Heap.h"
 #include <string.h>
+
 const char *ascii[256] = {
     "NUL", "SOH", "STX", "ETX", "EOT", "ENQ", "ACK", "BEL", "BS",  "HT",  "LF",
     "VT",  "FF",  "CR",  "SO",  "SI",  "DLE", "DC1", "DC2", "DC3", "DC4", "NAK",
@@ -49,149 +50,149 @@ const char *ascii[256] = {
     "Ù",   "ý",   "Ý",   "¯",   "´",   "≡",   "±",   "‗",   "¾",   "¶",   "§",
     "÷",   "¸",   "°",   "¨",   "·",   "¹",   "³",   "²",   "■",   " "};
 
-bool ehMenor_Huffman(void *pA, void *pB) {
+bool isLessHuffman(void *pA, void *pB) {
   if (pA == NULL || pB == NULL) {
-    printf("Erro: Ponteiro para nó é nulo\n");
+    printf("Error: Node pointer is null\n");
     return false;
   }
-  No *noA = (No *)pA;
-  No *noB = (No *)pB;
+  Node *nodeA = (Node *)pA;
+  Node *nodeB = (Node *)pB;
 
-  return (noA->freq <= noB->freq);
+  return (nodeA->freq <= nodeB->freq);
 }
 
-void frequenciaHuffman(const char *nomeArquivo, int *tabelaFrequencias) {
-  if (nomeArquivo == NULL || tabelaFrequencias == NULL) {
-    printf("Erro: Nome do arquivo ou tabela de frequências é nulo\n");
+void countFrequencies(const char *filename, int *frequencyTable) {
+  if (filename == NULL || frequencyTable == NULL) {
+    printf("Error: Filename or frequency table is null\n");
     return;
   }
 
   for (int i = 0; i < 256; i++) {
-    tabelaFrequencias[i] = 0;
+    frequencyTable[i] = 0;
   }
 
-  FILE *arquivo = fopen(nomeArquivo, "rb");
-  if (arquivo == NULL) {
-    printf("Erro ao abrir o arquivo!\n");
+  FILE *file = fopen(filename, "rb");
+  if (file == NULL) {
+    printf("Error opening file!\n");
     return;
   }
 
-  int byteLido;
-  byteLido = fgetc(arquivo);
+  int byteRead = fgetc(file);
 
-  while (byteLido != EOF) {
-    tabelaFrequencias[byteLido]++;
-    byteLido = fgetc(arquivo);
+  while (byteRead != EOF) {
+    frequencyTable[byteRead]++;
+    byteRead = fgetc(file);
   }
-  fclose(arquivo);
+  fclose(file);
 }
 
-No *criaNo(unsigned char c, int freq) {
-
-  No *novo = malloc(sizeof(No));
-  if (novo == NULL) {
-    printf("Erro: Falha ao alocar memória para o nó\n");
+Node *createNode(unsigned char c, int freq) {
+  Node *newNode = malloc(sizeof(Node));
+  if (newNode == NULL) {
+    printf("Error: Failed to allocate memory for node\n");
     return NULL;
   }
-  novo->c = c;
-  novo->freq = freq;
-  novo->left = NULL;
-  novo->right = NULL;
+  newNode->c = c;
+  newNode->freq = freq;
+  newNode->left = NULL;
+  newNode->right = NULL;
 
-  return novo;
+  return newNode;
 }
 
-Arvore *huffman(const char *arquivo) {
-  if (arquivo == NULL) {
-    printf("Erro: Nome do arquivo é nulo\n");
-    return NULL;
-  }
-
-  int tabelaTemporaria[256] = {0};
-  frequenciaHuffman(arquivo, tabelaTemporaria);
-
-  return criarArvoreHuffman(tabelaTemporaria);
-}
-
-Arvore *criarArvoreHuffman(int *tabelaFrequencias) {
-  if (tabelaFrequencias == NULL) {
-    printf("Erro: Tabela de frequências é nula\n");
+Tree *huffman(const char *filename) {
+  if (filename == NULL) {
+    printf("Error: Filename is null\n");
     return NULL;
   }
 
-  No *x, *y, *z;
+  int tempTable[256] = {0};
+  countFrequencies(filename, tempTable);
 
-  Heap *heap = criarHeap(256);
+  return createHuffmanTree(tempTable);
+}
+
+Tree *createHuffmanTree(int *frequencyTable) {
+  if (frequencyTable == NULL) {
+    printf("Error: Frequency table is null\n");
+    return NULL;
+  }
+
+  Node *x, *y, *z;
+
+  Heap *heap = createHeap(256);
 
   if (heap == NULL) {
-    printf("Erro: Falha ao criar a heap\n");
+    printf("Error: Failed to create heap\n");
     return NULL;
   }
   if (heap->array == NULL) {
-    printf("Erro: Falha ao alocar memória para o array da heap\n");
+    printf("Error: Failed to allocate memory for heap array\n");
     free(heap);
     return NULL;
   }
 
-  Arvore *arvore = malloc(sizeof(Arvore));
+  Tree *tree = malloc(sizeof(Tree));
 
-  if (arvore == NULL) {
-    printf("Erro: Falha ao alocar memória para a árvore de Huffman\n");
+  if (tree == NULL) {
+    printf("Error: Failed to allocate memory for Huffman tree\n");
     free(heap->array);
     free(heap);
     return NULL;
   }
-  arvore->raiz = NULL;
-  arvore->tabelaFrequencias = NULL;
-  arvore->tamanhoTabela = 0;
+  tree->root = NULL;
+  tree->frequencyTable = NULL;
+  tree->tableSize = 0;
 
-  arvore->tabelaFrequencias = malloc(256 * sizeof(int));
+  tree->frequencyTable = malloc(256 * sizeof(int));
 
-  if (arvore->tabelaFrequencias == NULL) {
-    printf("Erro: Falha ao alocar memória para a tabela de frequências da "
-           "árvore\n");
-    liberarArvore(arvore);
+  if (tree->frequencyTable == NULL) {
+    printf("Error: Failed to allocate memory for tree frequency table\n");
+    freeTree(tree);
     free(heap->array);
     free(heap);
     return NULL;
   }
-  arvore->tamanhoTabela = 256;
+  tree->tableSize = 256;
 
   for (int i = 0; i < 256; i++) {
-    arvore->tabelaFrequencias[i] = tabelaFrequencias[i];
+    tree->frequencyTable[i] = frequencyTable[i];
   }
 
   for (int i = 0; i < 256; i++) {
-    if (arvore->tabelaFrequencias[i] > 0) {
-      z = criaNo((unsigned char)i, arvore->tabelaFrequencias[i]);
+    if (tree->frequencyTable[i] > 0) {
+      z = createNode((unsigned char)i, tree->frequencyTable[i]);
       if (z == NULL) {
-        printf("Erro: Falha ao criar nó para o caractere %d\n", i);
-        liberarArvore(arvore);
+        printf("Error: Failed to create node for character %d\n", i);
+        freeTree(tree);
         free(heap->array);
         free(heap);
         return NULL;
       }
-      inserir(heap, z, ehMenor_Huffman);
+      insertHeap(heap, z, isLessHuffman);
     }
   }
-  if (heap->tamanho == 0) {
-    arvore->raiz = criaNo('$', 0);
+
+  if (heap->size == 0) {
+    tree->root = createNode('$', 0);
     free(heap->array);
     free(heap);
-    return arvore; 
+    return tree;
   }
-  if (heap->tamanho == 1) {
-    z = criaNo('$', 0);
-    inserir(heap, z, ehMenor_Huffman);
+
+  if (heap->size == 1) {
+    z = createNode('$', 0);
+    insertHeap(heap, z, isLessHuffman);
   }
-  while (heap->tamanho > 1) {
-    x = retiraMinimo(heap, ehMenor_Huffman);
-    y = retiraMinimo(heap, ehMenor_Huffman);
-    z = criaNo('$', x->freq + y->freq);
+
+  while (heap->size > 1) {
+    x = extractMin(heap, isLessHuffman);
+    y = extractMin(heap, isLessHuffman);
+    z = createNode('$', x->freq + y->freq);
     if (z == NULL) {
-      printf("Erro: Falha ao criar nó interno para os nós %c e %c\n", x->c,
-             y->c);
-      liberarArvore(arvore);
+      printf("Error: Failed to create internal node for nodes %c and %c\n",
+             x->c, y->c);
+      freeTree(tree);
       free(heap->array);
       free(heap);
       return NULL;
@@ -201,112 +202,111 @@ Arvore *criarArvoreHuffman(int *tabelaFrequencias) {
     z->right = y;
     z->freq = x->freq + y->freq;
 
-    inserir(heap, z, ehMenor_Huffman);
+    insertHeap(heap, z, isLessHuffman);
   }
 
-  arvore->raiz = retiraMinimo(heap, ehMenor_Huffman);
+  tree->root = extractMin(heap, isLessHuffman);
   free(heap->array);
   free(heap);
-  return arvore;
+  return tree;
 }
 
-void gerarDicionario(No *raiz, char dicionario[256][256], char caminho[256],
-                     int indice) {
-  if (raiz == NULL || dicionario == NULL || caminho == NULL) {
-    printf("Erro: Raiz, dicionário ou caminho é nulo\n");
+void generateDictionary(Node *root, char dictionary[256][256], char path[256],
+                        int index) {
+  if (root == NULL || dictionary == NULL || path == NULL) {
+    printf("Error: Root, dictionary, or path is null\n");
     return;
   }
 
-  if (raiz->left == NULL && raiz->right == NULL) {
-    caminho[indice] = '\0';
-    strcpy(dicionario[raiz->c], caminho);
+  if (root->left == NULL && root->right == NULL) {
+    path[index] = '\0';
+    strcpy(dictionary[root->c], path);
     return;
   }
 
-  caminho[indice] = '0';
-  gerarDicionario(raiz->left, dicionario, caminho, indice + 1);
+  path[index] = '0';
+  generateDictionary(root->left, dictionary, path, index + 1);
 
-  caminho[indice] = '1';
-  gerarDicionario(raiz->right, dicionario, caminho, indice + 1);
+  path[index] = '1';
+  generateDictionary(root->right, dictionary, path, index + 1);
 }
 
-void codificar(FILE *entrada, FILE *saida, char codigos[256][256]) {
-  if (entrada == NULL || saida == NULL || codigos == NULL) {
-    printf("Erro: Arquivo de entrada, saída ou códigos é nulo\n");
+void encode(FILE *input, FILE *output, char codes[256][256]) {
+  if (input == NULL || output == NULL || codes == NULL) {
+    printf("Error: Input file, output file, or codes table is null\n");
     return;
   }
 
-  int byteLido;
-  unsigned char byteSaida = 0;
-  int quantidadeBits = 0;
+  int byteRead;
+  unsigned char outputByte = 0;
+  int bitCount = 0;
 
-  rewind(entrada);
+  rewind(input);
 
-  while ((byteLido = fgetc(entrada)) != EOF) {
-    char *codigo = codigos[(unsigned char)byteLido];
+  while ((byteRead = fgetc(input)) != EOF) {
+    char *code = codes[(unsigned char)byteRead];
 
-    for (int i = 0; codigo[i] != '\0'; i++) {
-      byteSaida = byteSaida << 1;
+    for (int i = 0; code[i] != '\0'; i++) {
+      outputByte = outputByte << 1;
 
-      if (codigo[i] == '1') {
-        byteSaida = byteSaida | 1;
+      if (code[i] == '1') {
+        outputByte = outputByte | 1;
       }
 
-      quantidadeBits++;
+      bitCount++;
 
-      if (quantidadeBits == 8) {
-        fputc(byteSaida, saida);
+      if (bitCount == 8) {
+        fputc(outputByte, output);
 
-        byteSaida = 0;
-        quantidadeBits = 0;
+        outputByte = 0;
+        bitCount = 0;
       }
     }
   }
 
-  if (quantidadeBits > 0) {
-    byteSaida = byteSaida << (8 - quantidadeBits);
-    fputc(byteSaida, saida);
+  if (bitCount > 0) {
+    outputByte = outputByte << (8 - bitCount);
+    fputc(outputByte, output);
   }
 }
 
-bool decodificar(No *raiz, FILE *entrada, FILE *saida) {
-  if (raiz == NULL || entrada == NULL || saida == NULL) {
-    printf("Erro: Raiz, arquivo de entrada ou saída é nulo\n");
-    return false;
-  }
-  
-  if (raiz->freq == 0) {
-    return true; 
-  }
-
-  if (raiz->freq < 0) {
-    printf("Erro: A frequência da raiz é negativa, não é possível "
-           "decodificar\n");
+bool decode(Node *root, FILE *input, FILE *output) {
+  if (root == NULL || input == NULL || output == NULL) {
+    printf("Error: Root, input file, or output file is null\n");
     return false;
   }
 
-  No *atual = raiz;
+  if (root->freq == 0) {
+    return true;
+  }
+
+  if (root->freq < 0) {
+    printf("Error: Root frequency is negative, unable to decode\n");
+    return false;
+  }
+
+  Node *current = root;
   unsigned char byte;
 
-  int totalLetras = raiz->freq;
-  int letrasImpressas = 0;
+  int totalChars = root->freq;
+  int printedChars = 0;
 
-  while (fread(&byte, 1, 1, entrada) == 1) {
+  while (fread(&byte, 1, 1, input) == 1) {
     for (int i = 7; i >= 0; i--) {
       int bit = (byte >> i) & 1;
 
       if (bit == 0) {
-        atual = atual->left;
+        current = current->left;
       } else {
-        atual = atual->right;
+        current = current->right;
       }
 
-      if (atual->left == NULL && atual->right == NULL) {
-        fputc(atual->c, saida);
-        atual = raiz;
-        letrasImpressas++;
+      if (current->left == NULL && current->right == NULL) {
+        fputc(current->c, output);
+        current = root;
+        printedChars++;
 
-        if (letrasImpressas == totalLetras)
+        if (printedChars == totalChars)
           return true;
       }
     }
@@ -314,239 +314,241 @@ bool decodificar(No *raiz, FILE *entrada, FILE *saida) {
   return false;
 }
 
-Arvore *comprimir(const char *extensao, const char *nomeEntrada,
-                  char *nomeSaida) {
-  if (nomeEntrada == NULL || nomeSaida == NULL) {
-    printf("Erro: Nome do arquivo de entrada ou saída é nulo\n");
+Tree *compress(const char *extension, const char *inputName, char *outputName) {
+  if (inputName == NULL || outputName == NULL) {
+    printf("Error: Input or output filename is null\n");
     return NULL;
   }
-  char dicionario[256][256] = {0};
+  char dictionary[256][256] = {0};
 
-  strcat(nomeSaida, ".huf");
+  strcat(outputName, ".huf");
 
-  if (strcmp(nomeEntrada, nomeSaida) == 0) {
-
-    char *ponto = strrchr(nomeSaida, '.');
-    if (ponto != NULL) {
-      *ponto = '\0';
+  if (strcmp(inputName, outputName) == 0) {
+    char *dot = strrchr(outputName, '.');
+    if (dot != NULL) {
+      *dot = '\0';
     }
-    strcat(nomeSaida, "(1).huf");
+    strcat(outputName, "(1).huf");
   }
 
-  FILE *entrada = fopen(nomeEntrada, "rb");
-  if (entrada == NULL){
-    printf("\n\tFalha ao abrir o arquivo! Voltando ao menu inicial!\n\n");
+  FILE *input = fopen(inputName, "rb");
+  if (input == NULL) {
+    printf("\n\tFailed to open file! Returning to main menu!\n\n");
     return NULL;
   }
-  FILE *saida = fopen(nomeSaida, "wb"); 
-  if (saida == NULL){
-    fclose(entrada);
-    printf("\n\tFalha ao abrir o arquivo! Voltando ao menu inicial!\n\n");
-    return NULL;
-  }
-
-  fseek(entrada, 0, SEEK_END);
-  long tamanhoEntrada = ftell(entrada);
-  fseek(entrada, 0, SEEK_SET);
-
-  Arvore *arvore = huffman(nomeEntrada);
-
-  if (arvore == NULL) {
-    printf("Erro ao criar a árvore de Huffman.\n");
-    fclose(entrada);
-    fclose(saida);
+  FILE *output = fopen(outputName, "wb");
+  if (output == NULL) {
+    fclose(input);
+    printf("\n\tFailed to open file! Returning to main menu!\n\n");
     return NULL;
   }
 
-  char caminho[256];
-  gerarDicionario(arvore->raiz, dicionario, caminho, 0);
+  fseek(input, 0, SEEK_END);
+  long inputSize = ftell(input);
+  fseek(input, 0, SEEK_SET);
 
-  fwrite(arvore->tabelaFrequencias, sizeof(int), 256, saida);
-  fwrite(extensao, sizeof(char), 10, saida);
-  codificar(entrada, saida, dicionario);
+  Tree *tree = huffman(inputName);
 
-  fseek(saida, 0, SEEK_END);
-  long tamanhoSaida = ftell(saida);
-  fseek(saida, 0, SEEK_SET);
+  if (tree == NULL) {
+    printf("Error creating Huffman tree.\n");
+    fclose(input);
+    fclose(output);
+    return NULL;
+  }
 
-  printf("\n\tComprimido!\nTamanho Original: %ld bytes (100%%)\nTamanho "
-         "Comprimido: %ld bytes (%.2f%%)\n\n",
-         tamanhoEntrada, tamanhoSaida,
-         (float)tamanhoSaida / tamanhoEntrada * 100);
-  fclose(entrada);
-  fclose(saida);
-  return arvore;
+  char path[256];
+  generateDictionary(tree->root, dictionary, path, 0);
+
+  fwrite(tree->frequencyTable, sizeof(int), 256, output);
+  fwrite(extension, sizeof(char), 10, output);
+  encode(input, output, dictionary);
+
+  fseek(output, 0, SEEK_END);
+  long outputSize = ftell(output);
+  fseek(output, 0, SEEK_SET);
+
+  float ratio = (inputSize > 0) ? ((float)outputSize / inputSize * 100.0f) : 0.0f;
+  printf("\n\tCompressed!\nOriginal Size: %ld bytes (100%%)\nCompressed Size: "
+         "%ld bytes (%.2f%%)\n\n",
+         inputSize, outputSize, ratio);
+  fclose(input);
+  fclose(output);
+  return tree;
 }
 
-Arvore *descomprimir(const char *nomeEntrada, char *nomeSaida) {
-  FILE *entrada = fopen(nomeEntrada, "rb");
-  FILE *saida = NULL;
+Tree *decompress(const char *inputName, char *outputName) {
+  FILE *input = fopen(inputName, "rb");
+  FILE *output = NULL;
 
-  if (entrada == NULL) {
-    printf("\n\tErro ao abrir o arquivo compactado\n");
+  if (input == NULL) {
+    printf("\n\tError opening compressed file\n");
     return NULL;
   }
 
-  int tabelaRecuperada[256] = {0};
-  fread(tabelaRecuperada, sizeof(int), 256, entrada);
-
-  char extensao_recuperada[10] = {0};
-  fread(extensao_recuperada, sizeof(char), 10, entrada);
-
-  char *ponto_huf = strrchr(nomeSaida, '.');
-  if (ponto_huf != NULL) {
-    *ponto_huf = '\0';
+  int recoveredTable[256] = {0};
+  if (fread(recoveredTable, sizeof(int), 256, input) != 256) {
+    printf("\n\tError reading frequency table from compressed file\n");
+    fclose(input);
+    return NULL;
   }
 
-  if (strlen(extensao_recuperada) > 0) {
-    strcat(nomeSaida, extensao_recuperada);
+  char recoveredExtension[10] = {0};
+  if (fread(recoveredExtension, sizeof(char), 10, input) != 10) {
+    printf("\n\tError reading extension from compressed file\n");
+    fclose(input);
+    return NULL;
+  }
+
+  char *dotHuf = strrchr(outputName, '.');
+  if (dotHuf != NULL) {
+    *dotHuf = '\0';
+  }
+
+  if (strlen(recoveredExtension) > 0) {
+    strcat(outputName, recoveredExtension);
   } else {
-    strcat(nomeSaida, ".txt");
+    strcat(outputName, ".txt");
   }
 
-  if (strcmp(nomeEntrada, nomeSaida) == 0) {
-    char *ponto = strrchr(nomeSaida, '.');
-    if (ponto != NULL) {
-      *ponto = '\0';
+  if (strcmp(inputName, outputName) == 0) {
+    char *dot = strrchr(outputName, '.');
+    if (dot != NULL) {
+      *dot = '\0';
     }
-    strcat(nomeSaida, "(1)");
-    if (strlen(extensao_recuperada) > 0) {
-      strcat(nomeSaida, extensao_recuperada);
+    strcat(outputName, "(1)");
+    if (strlen(recoveredExtension) > 0) {
+      strcat(outputName, recoveredExtension);
     } else {
-      strcat(nomeSaida, ".txt");
+      strcat(outputName, ".txt");
     }
   }
 
-  saida = fopen(nomeSaida, "wb");
-  if (saida == NULL) {
-    printf("\n\tErro ao criar o arquivo de saída\n");
-    fclose(entrada);
+  output = fopen(outputName, "wb");
+  if (output == NULL) {
+    printf("\n\tError creating output file\n");
+    fclose(input);
     return NULL;
   }
-  Arvore *arvoreRecuperada = criarArvoreHuffman(tabelaRecuperada);
+  Tree *recoveredTree = createHuffmanTree(recoveredTable);
 
-  bool sucessoDecodificacao =
-      decodificar(arvoreRecuperada->raiz, entrada, saida);
+  bool decodeSuccess = decode(recoveredTree->root, input, output);
 
-  if (sucessoDecodificacao) {
-    printf("\n\tArquivo descomprimido com sucesso...\n\t Nome do arquivo: %s\n",
-           nomeSaida);
+  if (decodeSuccess) {
+    printf("\n\tFile decompressed successfully...\n\tOutput filename: %s\n",
+           outputName);
   } else {
-    printf("\n\tErro ao descomprimir o arquivo\n");
-    liberarArvore(arvoreRecuperada);
-    arvoreRecuperada = NULL;
+    printf("\n\tError decompressing file\n");
+    freeTree(recoveredTree);
+    recoveredTree = NULL;
   }
 
-  fclose(entrada);
-  fclose(saida);
-  return arvoreRecuperada;
+  fclose(input);
+  fclose(output);
+  return recoveredTree;
 }
 
-void liberarArvore(Arvore *arvore) {
-  if (arvore == NULL)
+void freeTree(Tree *tree) {
+  if (tree == NULL)
     return;
 
-  if (arvore->raiz != NULL)
-    auxLiberarArvore(arvore->raiz);
-  if (arvore->tabelaFrequencias != NULL)
-    free(arvore->tabelaFrequencias);
-  free(arvore);
+  if (tree->root != NULL)
+    freeTreeNodes(tree->root);
+  if (tree->frequencyTable != NULL)
+    free(tree->frequencyTable);
+  free(tree);
 }
 
-void auxLiberarArvore(No *raiz) {
-  if (raiz == NULL)
+void freeTreeNodes(Node *root) {
+  if (root == NULL)
     return;
 
-  auxLiberarArvore(raiz->left);
-
-  auxLiberarArvore(raiz->right);
-
-  free(raiz);
+  freeTreeNodes(root->left);
+  freeTreeNodes(root->right);
+  free(root);
 }
 
-int altura(No *raiz) {
-  if (raiz == NULL)
+int treeHeight(Node *root) {
+  if (root == NULL)
     return 0;
 
-  int esq = altura(raiz->left);
-  int dir = altura(raiz->right);
+  int leftH = treeHeight(root->left);
+  int rightH = treeHeight(root->right);
 
-  if (esq > dir)
-    return esq + 1;
-  else
-    return dir + 1;
+  return (leftH > rightH) ? leftH + 1 : rightH + 1;
 }
 
-void escreverNo(char matriz[MAX_ALTURA][MAX_LARGURA], int linha, int coluna,
-                No *no) {
-  if (matriz == NULL || no == NULL) {
-    printf("Erro: Matriz ou nó é nulo\n");
+void writeNode(char matrix[MAX_HEIGHT][MAX_WIDTH], int row, int col,
+               Node *node) {
+  if (matrix == NULL || node == NULL) {
+    printf("Error: Matrix or node is null\n");
     return;
   }
-  if (linha < 0 || linha >= MAX_ALTURA || coluna < 0 || coluna >= MAX_LARGURA) {
-    printf("Erro: Linha ou coluna fora dos limites da matriz\n");
+  if (row < 0 || row >= MAX_HEIGHT || col < 0 || col >= MAX_WIDTH) {
+    printf("Error: Row or column out of matrix bounds\n");
     return;
   }
 
-  char texto[30];
+  char text[30];
 
-  if (no->left == NULL && no->right == NULL) {
-    sprintf(texto, "[%s|%d]", ascii[(int)no->c], no->freq);
+  if (node->left == NULL && node->right == NULL) {
+    snprintf(text, sizeof(text), "[%s|%d]", ascii[(int)node->c], node->freq);
   } else {
-    sprintf(texto, "[*|%d]", no->freq);
+    snprintf(text, sizeof(text), "[*|%d]", node->freq);
   }
 
-  int tamanho = strlen(texto);
+  int length = (int)strlen(text);
 
-  for (int i = 0; i < tamanho; i++) {
-    if (coluna + i >= 0 && coluna + i < MAX_LARGURA) {
-      matriz[linha][coluna + i] = texto[i];
+  for (int i = 0; i < length; i++) {
+    if (col + i >= 0 && col + i < MAX_WIDTH) {
+      matrix[row][col + i] = text[i];
     }
   }
 }
 
-void montarArvore(No *raiz, char matriz[MAX_ALTURA][MAX_LARGURA], int linha,
-                  int coluna, int espaco) {
-  if (raiz == NULL)
+void buildTreeMatrix(Node *root, char matrix[MAX_HEIGHT][MAX_WIDTH], int row,
+                     int col, int spacing) {
+  if (root == NULL)
     return;
 
-  escreverNo(matriz, linha, coluna, raiz);
+  writeNode(matrix, row, col, root);
 
-  if (raiz->left != NULL) {
-    matriz[linha + 1][coluna - espaco / 2] = '/';
-    montarArvore(raiz->left, matriz, linha + 2, coluna - espaco / 2, espaco / 2);
+  if (root->left != NULL) {
+    matrix[row + 1][col - spacing / 2] = '/';
+    buildTreeMatrix(root->left, matrix, row + 2, col - spacing / 2,
+                    spacing / 2);
   }
 
-  if (raiz->right != NULL) {
-    matriz[linha + 1][coluna + espaco / 2] = '\\';
-    montarArvore(raiz->right, matriz, linha + 2, coluna + espaco / 2, espaco / 2);
+  if (root->right != NULL) {
+    matrix[row + 1][col + spacing / 2] = '\\';
+    buildTreeMatrix(root->right, matrix, row + 2, col + spacing / 2,
+                    spacing / 2);
   }
 }
 
-void imprimirArvore(No *raiz) {
-  if (raiz == NULL) {
-    printf("Erro: Raiz é nula\n");
+void printTree(Node *root) {
+  if (root == NULL) {
+    printf("Error: Root is null\n");
     return;
   }
 
-  char matriz[MAX_ALTURA][MAX_LARGURA];
+  char matrix[MAX_HEIGHT][MAX_WIDTH];
 
-  for (int i = 0; i < MAX_ALTURA; i++) {
-    for (int j = 0; j < MAX_LARGURA; j++) {
-      matriz[i][j] = ' ';
+  for (int i = 0; i < MAX_HEIGHT; i++) {
+    for (int j = 0; j < MAX_WIDTH; j++) {
+      matrix[i][j] = ' ';
     }
   }
 
-  int h = altura(raiz);
+  int h = treeHeight(root);
 
-  int colunaInicial = MAX_LARGURA / 4;
-  int espacoInicial = MAX_LARGURA / 4;
+  int startCol = MAX_WIDTH / 4;
+  int startSpacing = MAX_WIDTH / 4;
 
-  montarArvore(raiz, matriz, 0, colunaInicial, espacoInicial);
+  buildTreeMatrix(root, matrix, 0, startCol, startSpacing);
 
   for (int i = 0; i < h * 2; i++) {
-    for (int j = 0; j < MAX_LARGURA; j++) {
-      printf("%c", matriz[i][j]);
+    for (int j = 0; j < MAX_WIDTH; j++) {
+      printf("%c", matrix[i][j]);
     }
     printf("\n");
   }

@@ -1,12 +1,11 @@
-/* 
-    ALUNOS
+/*
+    STUDENTS
 Dennis Francisco Guimarães de Oliveira Baracho
 Heitor Santos Maia
 Lucas Rebouças Almeida
 Marcos Vinícius Pimentel Gomes
 
 */
-
 
 #include "Heap.h"
 #include "Huffman.h"
@@ -16,99 +15,107 @@ Marcos Vinícius Pimentel Gomes
 
 int main() {
   int menu;
-  char nome_entrada_C[256], nome_saida_C[256], nome_entrada_D[256],
-      nome_saida_D[256], verificar_ocorrencia[256];
-  char extensao_entrada[10] = {0};
+  char inputCompress[256], outputCompress[256], inputDecompress[256],
+      outputDecompress[256];
+  char inputExtension[10] = {0};
 
-  FILE *entrada = NULL;
-  FILE *saida = NULL;
-
-  Arvore *arvore = NULL;
+  Tree *tree = NULL;
 
   do {
-    printf(
-        "\nMenu de Opcoes:\n1. Comprimir um arquivo\n2. Contagem de ocorrencias "
-        "no arquivo de texto\n3. Imprimir o codigo de Huffman "
-        "para o arquivo de texto\n4. Descomprimir um arquivo\n5. Sair\n");
+    printf("\nOptions Menu:\n"
+           "1. Compress a file\n"
+           "2. Count character occurrences in the text file\n"
+           "3. Print the Huffman tree for the text file\n"
+           "4. Decompress a file\n"
+           "5. Exit\n");
 
-    scanf("%d", &menu);
+    if (scanf("%d", &menu) != 1) {
+      int ch;
+      while ((ch = getchar()) != '\n' && ch != EOF) {
+      }
+      menu = 0;
+    }
 
     switch (menu) {
 
     case 1:
-      printf("Digite o nome do arquivo que deseja comprimir: ");
-      scanf("%s", nome_entrada_C);
+      printf("Enter the name of the file to compress: ");
+      if (scanf("%255s", inputCompress) != 1)
+        break;
 
-      char *extensao = strrchr(nome_entrada_C, '.');
-
-      if (extensao != NULL) {
-        strncpy(extensao_entrada, extensao, 9);
+      memset(inputExtension, 0, sizeof(inputExtension));
+      char *extension = strrchr(inputCompress, '.');
+      if (extension != NULL) {
+        strncpy(inputExtension, extension, 9);
       }
 
-      printf("Digite o nome do arquivo de saida: ");
-      scanf("%s", nome_saida_C);
+      printf("Enter the output filename: ");
+      if (scanf("%250s", outputCompress) != 1)
+        break;
 
-      if (arvore != NULL) {
-        liberarArvore(arvore);
+      if (tree != NULL) {
+        freeTree(tree);
       }
 
-      arvore = comprimir(extensao_entrada, nome_entrada_C, nome_saida_C);
+      tree = compress(inputExtension, inputCompress, outputCompress);
       break;
 
     case 2:
-
-      if (arvore == NULL) {
-        printf("\n\tNenhuma arvore de Huffman foi criada ainda. Por favor, "
-               "comprima um arquivo primeiro.\n");
+      if (tree == NULL) {
+        printf("\n\tNo Huffman tree has been created yet. Please compress a "
+               "file first.\n");
         break;
       }
 
-      printf("\tCÓDIGO ASCII\tCARACTERE\tFREQUÊNCIA\n");
+      printf("\tASCII CODE\tCHARACTER\tFREQUENCY\n");
 
       for (int i = 0; i < 256; i++) {
-        if (arvore->tabelaFrequencias[i] > 0) {
+        if (tree->frequencyTable[i] > 0) {
           printf("\t   %d\t\t   %s\t\t   %d\t\n", i, ascii[i],
-                 arvore->tabelaFrequencias[i]);
+                 tree->frequencyTable[i]);
         }
       }
-
       break;
 
     case 3:
-      if (arvore == NULL) {
-        printf("\n\tNenhuma arvore de Huffman foi criada ainda. Por favor, "
-               "comprima um arquivo primeiro.\n");
+      if (tree == NULL) {
+        printf("\n\tNo Huffman tree has been created yet. Please compress a "
+               "file first.\n");
         break;
       }
-      imprimirArvore(arvore->raiz);
+      printTree(tree->root);
       break;
 
     case 4:
-      printf(
-          "Digite o nome do arquivo que deseja descomprimir (exemplo.huf): ");
-      scanf("%s", nome_entrada_D);
+      printf("Enter the name of the file to decompress (example.huf): ");
+      if (scanf("%255s", inputDecompress) != 1)
+        break;
 
-      if (strlen(nome_entrada_D) < 4 ||
-          strcmp(nome_entrada_D + strlen(nome_entrada_D) - 4, ".huf") != 0) {
-        printf("\n\tErro: O arquivo deve ter a extensão .huf\n");
+      if (strlen(inputDecompress) < 4 ||
+          strcmp(inputDecompress + strlen(inputDecompress) - 4, ".huf") != 0) {
+        printf("\n\tError: The file must have the .huf extension\n");
         break;
       }
-      printf("Digite o nome do arquivo de saida: ");
-      scanf("%s", nome_saida_D);
 
-      printf("\n\tRealizando descomprensao do arquivo %s\n", nome_entrada_D);
-      liberarArvore(arvore);
-      arvore = descomprimir(nome_entrada_D, nome_saida_D);
+      printf("Enter the output filename: ");
+      if (scanf("%250s", outputDecompress) != 1)
+        break;
+
+      printf("\n\tDecompressing file %s\n", inputDecompress);
+      freeTree(tree);
+      tree = decompress(inputDecompress, outputDecompress);
       break;
 
     case 5:
-      printf("\n\tEncerrando programa!");
-      liberarArvore(arvore);
-      exit(1);
-      break;
+      printf("\n\tExiting program!\n");
+      freeTree(tree);
+      return 0;
+
     default:
-        printf("\n\tOpcao invalida! Por favor, escolha uma opcao entre 1 e 5.\n");
-        break;
+      printf("\n\tInvalid option! Please choose an option between 1 and 5.\n");
+      break;
     }
   } while (menu != 5);
+
+  return 0;
 }
